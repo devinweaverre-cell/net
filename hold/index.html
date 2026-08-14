@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="robots" content="noindex,nofollow">
+<title>Hold or Sell</title>
+<style>
+  :root{--ink:#1a1a1a;--gray:#6b6b6b;--line:#dcdcdc;--faint:#f4f4f4;--accent:#1f3552;--good:#1f7a3d}
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  body{margin:0;padding:20px 18px 56px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;max-width:560px;margin-inline:auto}
+  h1{font-size:22px;line-height:1.25;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--gray);font-size:14px;margin:0 0 22px}
+  h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:30px 0 10px;font-weight:700}
+  .row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .row .val{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row.total{font-weight:700;border-bottom:none}
+  .band{background:var(--faint);border:1px solid var(--line);padding:18px 16px;text-align:center;margin:6px 0 4px;border-radius:2px}
+  .band .big{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+  .band .cap{font-size:12.5px;color:var(--gray);margin-top:10px;line-height:1.45}
+  .vs{color:var(--gray);font-weight:400;font-size:15px}
+  .yours{border:2px solid var(--ink);border-radius:2px;padding:4px 14px 12px;margin-top:8px}
+  .tag{display:inline-block;background:var(--ink);color:#fff;font-size:11px;letter-spacing:.08em;font-weight:700;padding:4px 8px;margin:-14px 0 8px;border-radius:2px}
+  .field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .field:last-of-type{border-bottom:none}
+  .field label{font-size:14.5px;flex:1}
+  .field label small{display:block;color:var(--gray);font-size:12.5px;line-height:1.35;margin-top:2px}
+  .field input{width:130px;padding:9px 10px;font-size:16px;text-align:right;border:1px solid #bfbfbf;border-radius:3px;font-variant-numeric:tabular-nums;background:#fffdf0;-moz-appearance:textfield}
+  .field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .verdict{border:2px solid var(--ink);border-radius:2px;background:#eef5f0;padding:16px;text-align:center;margin-top:18px}
+  .verdict .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gray)}
+  .verdict .big{font-size:19px;font-weight:700;margin-top:8px;line-height:1.4}
+  .cards{display:flex;gap:10px;margin-top:14px}
+  .cards div{flex:1;background:var(--faint);border:1px solid var(--line);border-radius:2px;padding:12px 8px;text-align:center}
+  .cards .k{font-size:11.5px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em}
+  .cards .v{font-size:18px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
+  .cap4{margin:10px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+  .cap4 dt{font-weight:700;font-size:14.5px;margin-top:14px}
+  .cap4 dd{margin:3px 0 0;font-size:14px;color:var(--gray);line-height:1.5}
+  .btns{display:flex;gap:10px;margin-top:28px}
+  .btn{flex:1;text-align:center;padding:15px 8px;border-radius:3px;text-decoration:none;font-weight:600;font-size:16px;display:block}
+  .btn.p{background:var(--accent);color:#fff}
+  .btn.s{background:#fff;color:var(--accent);border:2px solid var(--accent);padding:13px 8px}
+  .links{text-align:center;margin-top:16px;line-height:2.1}
+  .links a{color:var(--accent);font-size:14.5px;text-decoration:none;border-bottom:1px solid #ccd6e0}
+  .note{font-size:12.5px;color:var(--gray);line-height:1.55;margin-top:26px}
+  .note strong{color:var(--ink)}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--gray);line-height:1.6}
+  .err{background:#fdecec;border:1px solid #e0b4b4;padding:16px;border-radius:3px;font-size:14.5px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ EDIT THIS BLOCK ONCE ============ */
+var ME = {
+  name:      "Devin Weaver",
+  brokerage: "Innovate Realty",
+  phone:     "661-483-6005",
+  email:     "DevinW@InnovateRealty.com",
+  dre:       "02249612",
+  vcard:     "../contact.vcf"     // one level up if this page lives in /hold/
+};
+/* ============================================== */
+(function(){
+  var q=new URLSearchParams(location.search);
+  var g=function(k,d){var v=parseFloat(q.get(k));return isNaN(v)?(d||0):v;};
+  var money=function(n){if(!isFinite(n))n=0;return (n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");};
+  var esc=function(s){return (s||"").replace(/[<>&"]/g,"");};
+
+  var addr=esc((q.get("a")||"").trim());
+  var gr=g("gr"), pt=g("pt"), ins0=g("ins"), mg=g("mg"), rp=g("rp"), vc=g("vc"), np=g("np");
+  var app=document.getElementById("app");
+  var tel=ME.phone.replace(/[^0-9+]/g,"");
+
+  if(!gr && !np){
+    app.innerHTML='<div class="err"><strong>This link is missing its property information.</strong><br><br>'
+      +'It may have been copied incompletely. Scan the code on your sheet again, or call me and I will send a new one.</div>'
+      +'<div class="btns"><a class="btn p" href="tel:'+tel+'">Call</a><a class="btn s" href="sms:'+tel+'">Text</a></div>';
+    return;
+  }
+  var mgPct = gr>0 ? mg/gr : 0.09;
+
+  var subj=encodeURIComponent("About "+(addr||"my property"));
+  var bodyTxt=encodeURIComponent("Hi Devin,\n\nI looked at the hold or sell comparison for "+(addr||"my property")+". ");
+
+  app.innerHTML=
+    '<h1>'+(addr||"Your property")+'</h1>'
+  + '<p class="sub">Hold or sell comparison &middot; prepared by '+ME.name+'</p>'
+  + '<p style="font-size:15px;margin:0 0 4px">Most owners decide this on instinct rather than arithmetic. '
+  + 'Put both columns next to each other and the answer is usually obvious. My estimates are below. '
+  + 'Correct them with your real numbers and everything updates.</p>'
+
+  + '<h2>If you hold it</h2>'
+  + '<div class="yours"><span class="tag">YOUR NUMBERS</span>'
+  + '<div class="field"><label for="r">Gross rent for the year<small>My estimate: '+money(gr)+'</small></label>'
+  + '<input id="r" type="number" inputmode="numeric" value="'+(gr||"")+'" placeholder="0"></div>'
+  + '<div class="field"><label for="mp">Mortgage payments for the year<small>Only you know this one</small></label>'
+  + '<input id="mp" type="number" inputmode="numeric" placeholder="0"></div>'
+  + '</div>'
+  + '<div class="row"><span>Less property taxes</span><span class="val">'+money(pt)+'</span></div>'
+  + '<div class="row"><span>Less insurance</span><span class="val">'+money(ins0)+'</span></div>'
+  + '<div class="row"><span>Less property management</span><span class="val" id="mgv">'+money(mg)+'</span></div>'
+  + '<div class="row"><span>Less repairs and maintenance</span><span class="val">'+money(rp)+'</span></div>'
+  + '<div class="row"><span>Less vacancy, one month</span><span class="val" id="vcv">'+money(vc)+'</span></div>'
+  + '<div class="row total"><span>Annual net from holding</span><span class="val" id="hold">&mdash;</span></div>'
+
+  + '<h2>If you sell it</h2>'
+  + '<div class="row"><span>Estimated net proceeds</span><span class="val">'+money(np)+'</span></div>'
+  + '<div class="row"><span>At 4 percent a year</span><span class="val">'+money(np*0.04)+'</span></div>'
+  + '<div class="row total"><span>At 6 percent a year</span><span class="val">'+money(np*0.06)+'</span></div>'
+
+  + '<h2>The comparison</h2>'
+  + '<div class="cards"><div><div class="k">Holding</div><div class="v" id="c1">&mdash;</div></div>'
+  + '<div><div class="k">Selling at 6%</div><div class="v">'+money(np*0.06)+'</div></div></div>'
+  + '<div class="verdict"><div class="lbl">What that means</div><div class="big" id="verdict">&mdash;</div></div>'
+
+  + '<h2>What the numbers cannot capture</h2>'
+  + '<dl class="cap4">'
+  + '<dt>Your rate</dt><dd>A loan in the threes is worth real money. If you would need financing again later, giving it up has a cost this page does not show.</dd>'
+  + '<dt>Taxes on the sale</dt><dd>A rental does not qualify for the primary residence exclusion, and depreciation gets recaptured. A 1031 exchange can defer it if you are buying another investment property. Talk to your CPA first, because this line can be large.</dd>'
+  + '<dt>Distance and condition</dt><dd>Managing from out of the area means slower response and less oversight. And deferred maintenance arrives all at once, so a roof or an HVAC can consume several years of net income in one season.</dd>'
+  + '<dt>What you want</dt><dd>Some owners keep a property because it is the last thing tying them to a place, or because they want a child to have it. Those are legitimate reasons and no table overrides them.</dd>'
+  + '</dl>'
+
+  + '<div class="btns"><a class="btn p" href="tel:'+tel+'">Call me</a><a class="btn s" href="sms:'+tel+'">Text me</a></div>'
+  + '<div class="links">'
+  + '<a href="mailto:'+ME.email+'?subject='+subj+'&body='+bodyTxt+'">Email me about this property</a><br>'
+  + '<a href="'+ME.vcard+'">Save my contact</a></div>'
+
+  + '<p class="note"><strong>Private &mdash; prepared for you.</strong> This page shows information about your property '
+  + 'and your finances. Nothing you type here is saved or sent anywhere; it stays on your phone. The link is not '
+  + 'password protected, so please don\'t forward it or post it publicly.</p>'
+  + '<footer>The 4 and 6 percent figures are illustrative only, not a projection or a recommendation. Rent and expense '
+  + 'figures are estimates. I am a real estate agent, not an attorney, a tax advisor, or an investment advisor. Tax '
+  + 'consequences of selling an investment property, including depreciation recapture and 1031 eligibility, should be '
+  + 'confirmed with your CPA before you act.<br><br>'
+  + ME.name+' &middot; '+ME.brokerage+' &middot; CA DRE #'+ME.dre+' &middot; '+ME.phone+'</footer>';
+
+  var rEl=document.getElementById("r"), mEl=document.getElementById("mp");
+  function calc(){
+    var rent=parseFloat(rEl.value); if(isNaN(rent)) rent=0;
+    var mort=parseFloat(mEl.value); if(isNaN(mort)) mort=0;
+    var mgN = rent*mgPct;
+    var vcN = rent/12;
+    var net = rent - pt - ins0 - mgN - rp - vcN - mort;
+    document.getElementById("mgv").textContent=money(mgN);
+    document.getElementById("vcv").textContent=money(vcN);
+    document.getElementById("hold").textContent=money(net);
+    document.getElementById("c1").textContent=money(net);
+    var sell=np*0.06, v;
+    if(np<=0){ v="Add your numbers above to see the comparison."; }
+    else if(net<=0){ v="The property is costing you money each year, before any appreciation."; }
+    else if(sell > net*1.25){ v="Selling produces meaningfully more. The property is expensive to own relative to what the equity could do."; }
+    else if(net > sell*1.25){ v="Holding produces meaningfully more. Keeping it looks like the stronger position."; }
+    else { v="The two are close. When it is this near, holding usually wins, because you keep an appreciating asset."; }
+    document.getElementById("verdict").textContent=v;
+  }
+  rEl.addEventListener("input",calc); mEl.addEventListener("input",calc);
+  calc();
+})();
+</script>
+</body>
+</html>
